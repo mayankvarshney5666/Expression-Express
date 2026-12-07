@@ -470,7 +470,7 @@ export default function Transactions() {
                   </thead>
 
                   <tbody>
-                    {sortedTransactions.map((transaction) => (
+                   {paginatedTransactions.map((transaction) => (
                       <tr
                         key={transaction._id}
                         className="border-b last:border-0 hover:bg-slate-50"
