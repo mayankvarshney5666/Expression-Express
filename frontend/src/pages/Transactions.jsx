@@ -3,7 +3,37 @@ import api from "../services/api";
 import { Link } from "react-router-dom";
 import Sidebar from "../components/Sidebar";
 
-const categories = ["Food", "Fuel", "Residence", "Salary", "Other"];
+// const incomeCategories = [
+//   "Salary",
+//   "Freelance",
+//   "Business Income",
+//   "Investment Returns",
+//   "Rental Income",
+//   "Interest",
+//   "Gifts",
+//   "Refunds",
+//   "Other Income",
+// ];
+
+// const expenseCategories = [
+//   "Food & Dining",
+//   "Groceries",
+//   "Fuel",
+//   "Transportation",
+//   "Rent & Housing",
+//   "Utilities",
+//   "Healthcare",
+//   "Shopping",
+//   "Entertainment",
+//   "Education",
+//   "Travel",
+//   "Personal Care",
+//   "Subscriptions",
+//   "Other Expense",
+// ];
+
+// const categories =
+//   form.type === "income" ? incomeCategories : expenseCategories;
 
 const initialForm = {
   type: "expense",
@@ -16,6 +46,39 @@ const initialForm = {
 export default function Transactions() {
   const [transactions, setTransactions] = useState([]);
   const [form, setForm] = useState(initialForm);
+
+  const incomeCategories = [
+  "Salary",
+  "Freelance",
+  "Business Income",
+  "Investment Returns",
+  "Rental Income",
+  "Interest",
+  "Gifts",
+  "Refunds",
+  "Other Income",
+];
+
+const expenseCategories = [
+  "Food & Dining",
+  "Groceries",
+  "Fuel",
+  "Transportation",
+  "Rent & Housing",
+  "Utilities",
+  "Healthcare",
+  "Shopping",
+  "Entertainment",
+  "Education",
+  "Travel",
+  "Personal Care",
+  "Subscriptions",
+  "Other Expense",
+];
+
+const categories =
+  form.type === "income" ? incomeCategories : expenseCategories;
+
   const [editingId, setEditingId] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
 
@@ -107,9 +170,23 @@ export default function Transactions() {
     fetchTransactions();
   }, [filters.type, filters.category, filters.startDate, filters.endDate]);
 
-  const handleFormChange = (event) => {
-    setForm({ ...form, [event.target.name]: event.target.value });
-  };
+const handleFormChange = (e) => {
+  const { name, value } = e.target;
+
+  if (name === "type") {
+    setForm((prev) => ({
+      ...prev,
+      type: value,
+      category: value === "income" ? "Salary" : "Food & Dining",
+    }));
+    return;
+  }
+
+  setForm((prev) => ({
+    ...prev,
+    [name]: value,
+  }));
+};
 
   const handleFilterChange = (event) => {
     setFilters({ ...filters, [event.target.name]: event.target.value });
