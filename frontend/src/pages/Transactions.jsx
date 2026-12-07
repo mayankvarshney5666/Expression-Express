@@ -5,9 +5,6 @@ import Sidebar from "../components/Sidebar";
 
 const categories = ["Food", "Fuel", "Residence", "Salary", "Other"];
 
-const [currentPage, setCurrentPage] = useState(1);
-const [pageSize, setPageSize] = useState(5);
-
 const initialForm = {
   type: "expense",
   amount: "",
@@ -20,6 +17,9 @@ export default function Transactions() {
   const [transactions, setTransactions] = useState([]);
   const [form, setForm] = useState(initialForm);
   const [editingId, setEditingId] = useState(null);
+  const [currentPage, setCurrentPage] = useState(1);
+
+  const [pageSize, setPageSize] = useState(5);
 
   const [filters, setFilters] = useState({
     type: "",
@@ -62,23 +62,21 @@ export default function Transactions() {
     });
   }, [transactions, sortConfig]);
 
+  const totalPages = Math.ceil(sortedTransactions.length / pageSize);
 
-const totalPages = Math.ceil(sortedTransactions.length / pageSize);
+  const paginatedTransactions = sortedTransactions.slice(
+    (currentPage - 1) * pageSize,
+    currentPage * pageSize,
+  );
 
-const paginatedTransactions = sortedTransactions.slice(
-  (currentPage - 1) * pageSize,
-  currentPage * pageSize
-);
-
-// Reset to page 1 if the current page becomes invalid.
-useEffect(() => {
-  if (totalPages > 0 && currentPage > totalPages) {
-    setCurrentPage(totalPages);
-  } else if (totalPages === 0 && currentPage !== 1) {
-    setCurrentPage(1);
-  }
-}, [currentPage, totalPages]);
-
+  // Reset to page 1 if the current page becomes invalid.
+  useEffect(() => {
+    if (totalPages > 0 && currentPage > totalPages) {
+      setCurrentPage(totalPages);
+    } else if (totalPages === 0 && currentPage !== 1) {
+      setCurrentPage(1);
+    }
+  }, [currentPage, totalPages]);
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -519,9 +517,7 @@ useEffect(() => {
               </div>
             )}
 
-
             <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t pt-5">
-
               <div className="flex items-center gap-2 text-sm text-slate-600">
                 <span>Rows per page:</span>
 
@@ -543,10 +539,9 @@ useEffect(() => {
                 Showing{" "}
                 {sortedTransactions.length === 0
                   ? 0
-                  : (currentPage - 1) * pageSize + 1}
-                {" "}to{" "}
-                {Math.min(currentPage * pageSize, sortedTransactions.length)}
-                {" "}of {sortedTransactions.length} records
+                  : (currentPage - 1) * pageSize + 1}{" "}
+                to {Math.min(currentPage * pageSize, sortedTransactions.length)}{" "}
+                of {sortedTransactions.length} records
               </p>
 
               <div className="flex items-center gap-2">
@@ -570,8 +565,7 @@ useEffect(() => {
                   Next
                 </button>
               </div>
-
-            </div>  
+            </div>
           </section>
         </main>
       </div>
