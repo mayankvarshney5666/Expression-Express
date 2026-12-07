@@ -193,6 +193,52 @@ export default function Transactions() {
     });
   };
 
+  const exportCSV = () => {
+    const headers = ["Date", "Category", "Type", "Note", "Amount"];
+
+    const escapeCSV = (value) => {
+      let text = String(value ?? "");
+
+      // Reduce the risk of spreadsheet formula injection.
+      if (/^[\s]*[=+\-@]/.test(text)) {
+        text = "'" + text;
+      }
+
+      return `"${text.replace(/"/g, '""')}"`;
+    };
+
+    const rows = sortedTransactions.map((transaction) => [
+      new Date(transaction.date).toISOString().slice(0, 10),
+      transaction.category,
+      transaction.type,
+      transaction.note || "",
+      Number(transaction.amount),
+    ]);
+
+    const csvContent = [
+      headers.map(escapeCSV).join(","),
+      ...rows.map((row) => row.map(escapeCSV).join(",")),
+    ].join("\r\n");
+
+    const blob = new Blob(["\uFEFF" + csvContent], {
+      type: "text/csv;charset=utf-8;",
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = `expression-express-transactions-${new Date()
+      .toISOString()
+      .slice(0, 10)}.csv`;
+
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    URL.revokeObjectURL(url);
+  };
+
   const formatAmount = (amount) =>
     new Intl.NumberFormat("en-IN", {
       style: "currency",
@@ -410,12 +456,23 @@ export default function Transactions() {
           {/* Transaction List */}
           <section className="rounded-2xl bg-white p-6 shadow-sm">
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-xl font-bold text-slate-800">
-                All Transactions
-              </h2>
-              <span className="text-sm text-slate-500">
-                {transactions.length} records
-              </span>
+              <div>
+                <h2 className="text-xl font-bold text-slate-800">
+                  All Transactions
+                </h2>
+
+                <span className="text-sm text-slate-500">
+                  {transactions.length} records
+                </span>
+              </div>
+
+              <button
+                onClick={exportCSV}
+                disabled={sortedTransactions.length === 0}
+                className="rounded-lg bg-green-600 px-5 py-3 text-sm font-semibold text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                 Export CSV ↓
+              </button>
             </div>
 
             {loading ? (
@@ -470,7 +527,7 @@ export default function Transactions() {
                   </thead>
 
                   <tbody>
-                   {paginatedTransactions.map((transaction) => (
+                    {paginatedTransactions.map((transaction) => (
                       <tr
                         key={transaction._id}
                         className="border-b last:border-0 hover:bg-slate-50"
@@ -481,7 +538,7 @@ export default function Transactions() {
                         <td className="p-4">{transaction.category}</td>
                         <td className="p-4">
                           <span
-                            className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                            className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${
                               transaction.type === "income"
                                 ? "bg-green-100 text-green-700"
                                 : "bg-red-100 text-red-700"
@@ -567,6 +624,8 @@ export default function Transactions() {
               </div>
             </div>
           </section>
+
+          
         </main>
       </div>
     </div>
